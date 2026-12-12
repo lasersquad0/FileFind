@@ -47,7 +47,7 @@ const
   function  ThousandSep(Num: UInt64): string;
 
   function  AttrStr2(Attr: DWORD): string;
-  function  GetLogicalDrives: TArray<string>;
+  //function  GetLogicalDrives: TArray<string>;
   function  IsDriveRemovable(drive: string): Boolean;
   function  GetFileShellInfo(FullFileName: TFileName; Item: TCacheItem): Boolean;
 
@@ -55,9 +55,9 @@ const
   function CheckTokenMembership(TokenHandle: THandle; SidToCheck: PSID; IsMember: PLongBool): LongBool; stdcall;
   function GetFileOwnerName(FilePath: string): string;
 
-  function ZStrArrayToDelphiArray(ZStrings: PChar): TArray<string>;
-  function DelphiArrayToZStrArray(arr: TArray<string>): PChar;
-  function DelphiArrayToZStrArrayStr(arr: TArray<string>): string;
+  //function ZStrArrayToDelphiArray(ZStrings: PChar): TArray<string>;
+  //function DelphiArrayToZStrArray(arr: TArray<string>): PChar;
+  //function DelphiArrayToZStrArrayStr(arr: TArray<string>): string;
 
 
   // function  GetErrorMessageText(lastError: Cardinal; const errorPlace: string): string;
@@ -480,11 +480,13 @@ begin
   end;
 end;
 
+{
 function DelphiArrayToZStrArray(arr: TArray<string>): PChar;
 var
   total: Cardinal;
   buf: PChar;
-  i, len: Integer;
+  i: Int64;
+  len: Integer;
 begin
   total := 0;
   for i := Low(arr) to High(arr) do
@@ -497,20 +499,22 @@ begin
 
   for i := Low(arr) to High(arr) do begin
     len := Length(arr[i]);
-    CopyMemory(buf, PChar(arr[i]), len*sizeof(Char));
+    CopyMemory(buf, PChar(arr[i]), UInt64(len)*sizeof(Char));
     Inc(buf, len);
     buf[0] := #0;
     Inc(buf);
   end;
 
   buf[0] := #0; // final zero terminator
-end;
+end;                           }
 
+{
 function DelphiArrayToZStrArrayStr(arr: TArray<string>): string;
 var
   total: Cardinal;
   buf: PChar;
-  i, len: Integer;
+  i: Int64;
+  len: Integer;
 begin
   total := 0;
   for i := Low(arr) to High(arr) do
@@ -523,7 +527,7 @@ begin
 
   for i := Low(arr) to High(arr) do begin
     len := Length(arr[i]);
-    CopyMemory(buf, PChar(arr[i]), len*sizeof(Char));
+    CopyMemory(buf, PChar(arr[i]), UInt64(len)*sizeof(Char));
     Inc(buf, len);
     buf[0] := #0;
     Inc(buf);
@@ -532,7 +536,8 @@ begin
 
   buf[0] := #0; // final zero terminator
 end;
-
+ }
+{
 function GetLogicalDrives: TArray<string>;
 var
   Names: string;
@@ -545,6 +550,7 @@ begin
 
   Result := ZStrArrayToDelphiArray(PChar(Names));
 end;
+ }
 
 function  IsDriveRemovable(drive: string): Boolean;
 var
