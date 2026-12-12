@@ -88,7 +88,7 @@ var
 implementation
 
 uses
-  System.SysUtils, WinAPI.Windows, Vcl.Dialogs, ShlObj, WinApi.KnownFolders, WinApi.ActiveX, Registry, Functions, Logger;
+  System.SysUtils, WinAPI.Windows, IOUtils, Vcl.Dialogs, ShlObj, WinApi.KnownFolders, WinApi.ActiveX, Registry, Logger;
 
 
 var
@@ -240,7 +240,7 @@ begin
 
      // merge list of volumes actually availalbe on the PC with list read from registry.
      if IncludeNewFixedVolumes OR IncludeNewRemovableVolumes then begin
-       var Drives := GetLogicalDrives;
+       var Drives := TDirectory.GetLogicalDrives;
        for i := 1 to Cardinal(Length(Drives)) do begin
          Found := False;
          for j := 1 to Cardinal(Length(VolumesToIndex)) do
