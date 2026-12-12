@@ -46,7 +46,8 @@ begin
     end;
   end;
 
-  var mutex := CreateMutex(nil, False, PChar('FinderX'));
+
+  var mutex: UInt64 := CreateMutex(nil, False, PChar('FinderX'));
 
   if GetLastError = ERROR_ALREADY_EXISTS then begin
     // copy of FinderX is already running, activating first app copy
