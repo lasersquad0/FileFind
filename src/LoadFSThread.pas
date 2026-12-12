@@ -25,19 +25,6 @@ type
     procedure Start(DisableCtrls, ShowCtrls, HideCtrls: TArray<TControl>; Listener: IIndexingProgress); overload;
     function GetReturnValue: Integer;
 end;
-                  {
-  TIndexingProgress = class(IIndexingProgress)
-  private
-    FMaxValue: Integer;
-    FErrors: TStrings;
-    FThread: TLoadFSThread;
-  public
-    constructor Create(Thread: TLoadFSThread; Output: TStrings = nil);
-    procedure Start(P100: Integer; Notes: string); override; // define Max value for progress. -1 means that value for 100% progress is unknown
-    procedure Finish; override;
-    function  Progress(Prgress: Integer): Boolean; override; // allows to stop process if indexing takes too long time
-    procedure ReportError(ErrorStr: string); override;
-  end;             }
 
   // separate thread for closing (freeing) windows find handles once indexing is finished.
   // since closing handles (FindClose WINAPI call) takes too much time according to profiling tests
@@ -82,17 +69,6 @@ begin
     ExecData[i].VolSize := 0;
     ExecData[i].ItemsCount := 0;
   end;
-end;
-
-procedure TLoadFSThread.DoTerminate;
-var
-  i: Int64;
-begin
-  for i := 0 to High(FDisableCtrls) do FDisableCtrls[i].Enabled := True;
-  for i := 0 to High(FShowCtrls)    do FShowCtrls[i].Visible    := False;
-  for i := 0 to High(FHideCtrls)    do FHideCtrls[i].Visible    := True;
-
-  inherited;
 end;
 
 procedure TLoadFSThread.Execute;
@@ -174,9 +150,15 @@ begin
   TLogger.Info('[IndexingThread] FINISH');
 end;
 
-function TLoadFSThread.GetReturnValue: Integer;
+procedure TLoadFSThread.DoTerminate;
+var
+  i: Int64;
 begin
-  Result := ReturnValue;
+  for i := 0 to High(FDisableCtrls) do FDisableCtrls[i].Enabled := True;
+  for i := 0 to High(FShowCtrls)    do FShowCtrls[i].Visible    := False;
+  for i := 0 to High(FHideCtrls)    do FHideCtrls[i].Visible    := True;
+
+  inherited;
 end;
 
 procedure TLoadFSThread.Start(DisableCtrls, ShowCtrls, HideCtrls: TArray<TControl>; Listener: IIndexingProgress);
@@ -195,62 +177,12 @@ begin
   Start;
 end;
 
-{ TIndexingProgress }
-                             {
-constructor TIndexingProgress.Create(Thread: TLoadFSThread; Output: TStrings);
+function TLoadFSThread.GetReturnValue: Integer;
 begin
-  inherited Create;
-  FErrors := Output;
-  FThread := Thread;
+  Result := ReturnValue;
 end;
 
-procedure TIndexingProgress.Finish;
-begin
-   TLoadFSThread.Synchronize(FThread,
-   procedure
-   begin
-      if Assigned(FErrors) then FErrors.Add('Finished Indexing');
-      //IndexingLogForm.Caption := 'Indexing Error Log - ' + IntToStr(IndexingLogForm.LogMemo.Lines.Count);
-   end
-   );
-end;
 
-function TIndexingProgress.Progress(Prgress: Integer): Boolean;
-begin
-  TLoadFSThread.Synchronize(FThread,
-    procedure
-    begin
-        FThread.ProgressBar.Position := FThread.ProgressBar.Position + (FThread.ProgressBar.Max - FThread.ProgressBar.Position) div 20; // logrithmic progress since we do not know total progress value
-    end
-    );
-  Result := True;
-end;
-
-procedure TIndexingProgress.ReportError(ErrorStr: string);
-begin
-//   inherited;
-   TLoadFSThread.Synchronize(FThread,
-   procedure
-   begin
-     if Assigned(FErrors) then FErrors.Add(ErrorStr);
-     //IndexingLogForm.Caption := 'Indexing Error Log - ' + IntToStr(IndexingLogForm.LogMemo.Lines.Count);
-   end
-   );
-end;
-
-procedure TIndexingProgress.Start(P100: Integer; Notes: string);
-begin
-  FMaxValue := P100;
-  TLoadFSThread.Synchronize(FThread,
-    procedure
-    begin
-      if Assigned(FErrors) then FErrors.Add('Start Indexing ' + Notes);
-      FThread.ProgressBar.Position := 0;
-      //IndexingLogForm.Caption := 'Indexing Error Log - ' + IntToStr(IndexingLogForm.LogMemo.Lines.Count);
-    end
-    );
-end;
-                              }
 {
   Important: Methods and properties of objects in visual components can only be
   used in a method called using Synchronize, for example,
