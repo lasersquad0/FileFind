@@ -48,6 +48,7 @@ type
    function IsReparsePoint: Boolean;
  end;
 
+ // this class inherites all fields of TCacheItem + it contains ref to "original" cache item
  TCacheItemExt = class(TCacheItem)
  public
    CacheItem: TCacheItem;
