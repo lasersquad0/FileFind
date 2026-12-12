@@ -122,7 +122,8 @@ begin
     then FLogFileName := TPath.GetAppPath + '\' + LogFileName
     else FLogFileName := LogFileName;
 
-  FFileH := CreateFile(PChar(FLogFileName), GENERIC_WRITE OR GENERIC_READ, FILE_SHARE_READ OR FILE_SHARE_WRITE, nil, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+  // FILE_APPEND_DATA - all writings will be done to the end of file, no need in SetFilePointer call
+  FFileH := CreateFile(PChar(FLogFileName), FILE_APPEND_DATA {GENERIC_WRITE OR GENERIC_READ}, FILE_SHARE_READ OR FILE_SHARE_WRITE, nil, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 
   if FFileH = INVALID_HANDLE_VALUE then begin
     raise EFOpenError.CreateFmt('Cannot open log file (' + GetLastError.ToString + '): %s', [FLogFileName]);
@@ -168,15 +169,16 @@ class procedure TLogger.Log(lv: TLevel; const Msg: string);
 var
   MsgA: AnsiString;
   bytesWritten: DWORD;
-  res1: Cardinal;
+  //res1: Cardinal;
   res2: LongBool;
 begin
   if lv > FLevel then Exit;
   if FFileH = INVALID_HANDLE_VALUE then Exit; // logger is in shutdown state or not initialized
 
-  res1 := SetFilePointer(FFileH, 0, nil, FILE_END);
-  if res1 = INVALID_SET_FILE_POINTER then
-    raise  EInOutError.CreateFmt('Cannot position to the end of file (%s). Error code: %s', [FLogFileName, GetLastError.ToString]);
+  // because file opened with FILE_APPEND_DATA flag no need in SetFilePointer call
+  //res1 := SetFilePointer(FFileH, 0, nil, FILE_END);
+  //if res1 = INVALID_SET_FILE_POINTER then
+  //  raise  EInOutError.CreateFmt('Cannot position to the end of file (%s). Error code: %s', [FLogFileName, GetLastError.ToString]);
 
   MsgA := AnsiString(DateTimeToStr(Now) + ' ' + Msg) + sLineBreak; // use AnsiString here to be able to easily view log file in any file viewer.
   res2 := WriteFile(FFileH, PAnsiChar(MsgA)^, DWORD(Length(MsgA)), bytesWritten, nil);
