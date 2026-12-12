@@ -13,11 +13,6 @@ type
   public
     Size: UInt64;
     SizeStr: string;
-    //ModifiedStr: string;
-    //LastAccessStr: string;
-    //CreatedStr: string;
-    //AttrStr: string;
-   // Path: string;
     Item: TCacheItem;
     function IsDirectory: Boolean;
  end;
@@ -126,6 +121,7 @@ type
     procedure ExitAppMenuItemClick(Sender: TObject);
     procedure DeleteIndexClick(Sender: TObject);
     procedure CheckIntegrityClick(Sender: TObject);
+    procedure FormResize(Sender: TObject);
   private
     SearchEdit: TSearchEdit;
     FSortColumnID: Integer;
@@ -169,6 +165,7 @@ type
     function  BuildIndexingBtnHint: string;
     procedure RestoreMainForm();
     procedure StartIndexing;
+    procedure RecalcPos;
 
     procedure OnSearchResultsShellInfo(var Msg: TMessage); message WM_SEARCHRESULTSSHELLINFO_MSG;
     procedure OnRestoreFormRemote(var Msg: TMessage); message WM_RESTORE_MAINFORM_MSG;
@@ -214,7 +211,7 @@ resourcestring
   sIndexButtonHint2 = 'Index file has not volumes. Press "Refresh Index" button to index volume(s).';
   sIndexingInProgressWarning = 'Cannot close form because indexing is in progress.';
   sProgressLabelCaption = 'Indexing progress...';
-  sProgressLabelCaption2 = 'Indexing %s...';
+  sProgressLabelCaption2 = 'Indexing %s';
   sSearchEditboxLabelCaption = 'Search';
   sSearchEditboxTextHint = '<type your search here>';
 
@@ -952,8 +949,10 @@ begin
 end;
 
 procedure TMainForm.SettingsMenuItemClick(Sender: TObject);
+var NeedRefresh: Boolean;
 begin
   if SettingsForm1.ShowModal = mrOk then begin
+    NeedRefresh := ListView1.Items.Count > 0;
     ListView1.Items.Count := 0; // since various settings may be changed on Settings form we reset search results to zero
     if AppSettings.WriteLogFile
       then TLogger.Init(AppSettings.LogFileName) // in case log file name has changed in Settings
@@ -963,7 +962,8 @@ begin
     SearchEdit.ACEnabled := AppSettings.EnableSearchHistory;
     if AppSettings.SearchHistory.Count = 0 then SearchEdit.ACStrings.Clear;//update history in SearchEdit if history was cleared by Clear History button on settings form
     TrayIcon1.Visible := AppSettings.ShowTrayIcon;
-    //UpdateStatusBarXXX(TCache.Instance.GetExecData);
+    // repeat search using updated settings
+    if NeedRefresh then MakeSearch;
   end;
 end;
 
@@ -1133,33 +1133,25 @@ begin
   SearchByModifiedDateClick(nil);
   SearchByAttributesClick(SearchByAttributes);
 
+  ProgressBar1.Parent := StatusBar1;
+  ProgressBar1.Width := 100;
+  ProgressBar1.Height := 17;
+  ProgressBar1.Top := 5;
+
+  CancelBtn.Parent := StatusBar1;
+  CancelBtn.Top := 2;
+
+  ProgressLabel.Parent := StatusBar1;
+  ProgressLabel.Top := 4;
+  ProgressLabel.Height := 17;
+
+
+  UpdateStatusBarXXX(TCache.Instance.GetExecData);
+
   IndexingBitBtn.Hint := BuildIndexingBtnHint;
 
   InitSearchEdit; // must be called after AppSettings.Load;
   InitColumns;    // must be called after AppSettings.Load;
-
-
-  ProgressBar1.Parent := StatusBar1;
-  ProgressBar1.Width := 100;
-  ProgressBar1.Height := 17;
-  ProgressBar1.Left := StatusBar1.Width - ProgressBar1.Width - 20 - 60; // 60 for cancel button
-  ProgressBar1.Top := 4;
-  ProgressBar1.Anchors := [akTop, akRight];
-
-  CancelBtn.Parent := StatusBar1;
-  CancelBtn.Left := StatusBar1.Width - CancelBtn.Width - 15;
-  CancelBtn.Top := 2;
-  CancelBtn.Anchors := [akTop, akRight];
-
-  ProgressLabel.Parent := StatusBar1;
-  ProgressLabel.Width := 110;
-  ProgressLabel.Height := 17;
-  ProgressLabel.Top := 5;
-  ProgressLabel.Left := ProgressBar1.Left - ProgressLabel.Width;
-  ProgressLabel.Caption := sProgressLabelCaption;
-  ProgressLabel.Anchors := [akTop, akRight];
-
-  UpdateStatusBarXXX(TCache.Instance.GetExecData);
 
   // refresh data on app start only once per day
   // this differs from when yellow line appeared (after 5 days)
@@ -1170,6 +1162,28 @@ begin
   FCaptionSplitArray := THArrayG<SplitRec>.Create();
   FSearchSplitArray := THArrayG<string>.Create();
   //ListView_SetTextBkColor(ListView1.Handle, CLR_NONE); // I donot know how it works but it needed to properly repaint listview rows when active row is changes
+end;
+
+procedure TMainForm.RecalcPos;
+var
+  i, widths: Integer;
+  labelLeft: Integer;
+begin
+  labelLeft := StatusBar1.Width - CancelBtn.Width - 20 - ProgressBar1.Width - 7 - ProgressLabel.Width - 5;
+
+  widths := 10;
+  for i := 0 to StatusBar1.Panels.Count-2 do Inc(widths, StatusBar1.Panels[i].Width);
+  Inc(widths, StatusBar1.Canvas.TextWidth(StatusBar1.Panels[StatusBar1.Panels.Count-1].Text));
+
+  if labelLeft > widths then begin
+    CancelBtn.Left := StatusBar1.Width - CancelBtn.Width - 20;
+    ProgressBar1.Left := CancelBtn.Left - ProgressBar1.Width - 7;
+    ProgressLabel.Left := ProgressBar1.Left - ProgressLabel.Width - 5;
+  end else begin
+    ProgressLabel.Left := widths;
+    ProgressBar1.Left := ProgressLabel.Left + ProgressLabel.Width + 5;
+    CancelBtn.Left := ProgressBar1.Left + ProgressBar1.Width + 7;
+  end;
 end;
 
 procedure TMainForm.InitSearchEdit();
@@ -1269,6 +1283,11 @@ begin
   FreeAndNil(FSearchSplitArray);
 
   TLogger.Debug('[TMainForm.FormDestroy] 7.');
+end;
+
+procedure TMainForm.FormResize(Sender: TObject);
+begin
+  RecalcPos;
 end;
 
 procedure TMainForm.StoreColumns;
