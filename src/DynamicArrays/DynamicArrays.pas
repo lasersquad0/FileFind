@@ -39,8 +39,9 @@ uses Classes, SysUtils;
    SKeyNotFound  = 'Element with index%d not found in Read-only hash !';
    SNoCompareProc = 'Cannot sort without CompareProc!';
    SNoFindProc = 'Cannot do QuickFind without FindProc!';
-   SWrongCallSetItemSize = 'Impossible to set item size for array contining defined types.';
+   SWrongCallSetItemSize = 'Impossible to set item size for array contaning defined types.';
    SUseCreateSizeConsructor = 'Constructor %0:s.Create() is prohibited, use %0:s.CreateSize(SizeOfItem: Cardinal) instead.';
+   SMethodNotSupported = 'Method %1:s() is not supported in class %0:s.';
 
  type
 
@@ -49,7 +50,7 @@ uses Classes, SysUtils;
   // This define makes use NativeInt for old Delphi versions and NativeUInt for newer
   ConvertInt = {$IFDEF UNIT_PREFIXES}type NativeUInt;{$ELSE} type NativeInt;{$ENDIF}
 
-  THarray = class;
+  THArray = class;
 
   (**************************************************************)
   (*          Compare callback functions                        *)
@@ -147,25 +148,27 @@ uses Classes, SysUtils;
 
   THArrayObjects = class(THArray)
   protected
+   FOwnObjects: Boolean;
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): TObject;
    procedure SetValue(Index: Cardinal; const Value: TObject);
   public
    type InnerType = TObject;
-   constructor Create; override;
-   procedure ClearMem; override;              // (!) destroyes all saved objects! and deletes all references on them.
+   constructor Create(Own: Boolean); reintroduce; virtual;
+   procedure ClearMem; override;              // if OwnObjects=True it destroys all saved objects and deletes all references on them.
    procedure SafeClearMem;                    // deletes only references on all stored objects. Objects are leave safe
-   procedure Delete(Index: Cardinal); override; // (!) destroyes object with index Index and deletes reference on it.
+   procedure Delete(Index: Cardinal); override; // if OwnObjects=True it destroyes object with index Index and deletes reference on it.
    procedure SafeDelete(Index: Cardinal);       // deletes only reference on object with index Index. Object is left as is.
    function AddValue(Value: TObject): Cardinal;
    function IndexOf(Value: TObject): Integer;
    function IndexOfFrom(Value: TObject; Start: Cardinal): Integer;
    property Value[Index: Cardinal]: TObject read GetValue write SetValue; default;
+   property OwnObjects: Boolean read FOwnObjects write FOwnObjects;
   end;
 
   THArrayShortInt = class(THArray)
-  private
-   procedure SetItemSize(Size: Cardinal); override;
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): ShortInt;
    procedure SetValue(Index: Cardinal; Value: ShortInt);
   public
@@ -179,6 +182,7 @@ uses Classes, SysUtils;
 
   THArrayByte = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Byte;
    procedure SetValue(Index: Cardinal; Value: Byte);
   public
@@ -191,9 +195,8 @@ uses Classes, SysUtils;
   end;
 
   THArraySmallInt = class(THArray)
-  private
-   procedure SetItemSize(Size: Cardinal); override;
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): SmallInt;
    procedure SetValue(Index: Cardinal; Value: SmallInt);
   public
@@ -207,6 +210,7 @@ uses Classes, SysUtils;
 
   THArrayWord = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Word;
    procedure SetValue(Index: Cardinal; Value: Word);
   public
@@ -221,6 +225,7 @@ uses Classes, SysUtils;
 
   THArrayInt64 = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): int64;
    procedure SetValue(Index: Cardinal; Value: int64);
   public
@@ -234,6 +239,7 @@ uses Classes, SysUtils;
 
   THArrayUInt64 = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): UInt64;
    procedure SetValue(Index: Cardinal; Value: UInt64);
   public
@@ -247,6 +253,7 @@ uses Classes, SysUtils;
 
   THArrayLongWord = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): LongWord;
    procedure SetValue(Index: Cardinal; Value: LongWord);
   public
@@ -263,6 +270,7 @@ uses Classes, SysUtils;
 
   THArrayInteger = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Integer;
    procedure SetValue(Index: Cardinal; Value: Integer);
   public
@@ -278,11 +286,11 @@ uses Classes, SysUtils;
    function GetAsString: string;
    procedure AddFromString(InputString, Delimiters: string);
    function CalcMax: Integer;
-//   procedure QuickSort(l,r:Integer);overload;
   end;
 
   THArrayPointer = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Pointer;
    procedure SetValue(Index: Cardinal; Value: Pointer);
   public
@@ -296,6 +304,7 @@ uses Classes, SysUtils;
 
   THArrayBoolean = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Boolean;
    procedure SetValue(Index: Cardinal; Value: Boolean);
   public
@@ -310,6 +319,7 @@ uses Classes, SysUtils;
 
   THArrayDouble = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Double;
    procedure SetValue(Index: Cardinal; Value: Double);
   public
@@ -323,6 +333,7 @@ uses Classes, SysUtils;
 
   THArrayCurrency = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Currency;
    procedure SetValue(Index: Cardinal; Value: Currency);
   public
@@ -336,6 +347,7 @@ uses Classes, SysUtils;
 
   THArrayExtended = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Extended;
    procedure SetValue(Index: Cardinal; Value: Extended);
   public
@@ -349,6 +361,7 @@ uses Classes, SysUtils;
 
   THArraySingle = class(THArray)
   protected
+   procedure SetItemSize(Size: Cardinal); override;
    function GetValue(Index: Cardinal): Single;
    procedure SetValue(Index: Cardinal; Value: Single);
   public
@@ -360,6 +373,8 @@ uses Classes, SysUtils;
    property Value[Index:Cardinal]: Single read GetValue write SetValue; default;
   end;
 
+  // class wrapper around WideString
+  // used to store WideStrings in THArray that requires fixed length data
   TWideString = class
   private
    FStr: WideString;
@@ -371,12 +386,25 @@ uses Classes, SysUtils;
   protected
    function GetValue(Index: Cardinal): WideString;
    procedure SetValue(Index: Cardinal; Value: WideString);
+   // reintroduce some THArray methods to make them work properly with WideStrings
+   function  Add(pValue: Pointer): Cardinal; override;
+   procedure AddMany(pValue: Pointer; Cnt: Cardinal);
+   procedure Get(Index: Cardinal; pValue: Pointer); override;
+   function  GetMany(StartIndex: Cardinal; pValue: Pointer; Cnt: Cardinal): Cardinal;
+   function  Insert(Index: Cardinal; pValue: Pointer): Cardinal; override;
+   procedure InsertMany(StartIndex: Cardinal; pValue: Pointer; Cnt: Cardinal);
+   //function  IndexOf(Value: Pointer): Integer;
+   //function  IndexOfFrom(Value: Pointer; Start: Cardinal): Integer;
+   procedure Update(Index: Cardinal; pValue: Pointer); override; // fills Index value with zero if pValue=nil
+   // Expand parameter: whether to automatically expand array if StartIndex+Cnt>Count or (Expand=False) generate and Index out of bounds exception
+   procedure UpdateMany(StartIndex: Cardinal; pValue: Pointer; Cnt: Cardinal; Expand: Boolean = False);
+   procedure Zero;
   public
    type InnerType = WideString;
    function AddValue(Value: WideString): Cardinal;
    function IndexOf(Value: WideString): Integer;
    function IndexOfFrom(Value: WideString; Start: Cardinal): Integer;
-   property Value[Index:Cardinal]: WideString read GetValue write SetValue; default;
+   property Value[Index: Cardinal]: WideString read GetValue write SetValue; default;
   end;
 
 {  THArrayString_ = class(THArray)
@@ -404,6 +432,8 @@ uses Classes, SysUtils;
    property Value[Index: Cardinal]: string read GetValue write SetValue; default;
   end;
                  }
+
+  // stores pointers to zero terminated strings
   THArrayString = class(THArrayPointer)
   private
    procedure ClearStrings;
@@ -438,7 +468,9 @@ uses Classes, SysUtils;
    procedure SetValue(Index: Cardinal; Value: AnsiString);
    procedure SetItemSize(Size: Cardinal); override;
   public
-   type InnerType = AnsiString;
+   type
+     InnerType = AnsiChar;
+     PInnerType = PAnsiChar;
    constructor Create; override;
    constructor CreateSize(SizeOfItem: Cardinal);
    destructor Destroy; override;
@@ -456,7 +488,9 @@ uses Classes, SysUtils;
    procedure SetValue(Index: Cardinal; Value: string);
    procedure SetItemSize(Size: Cardinal); override;
   public
-   type InnerType = string;
+   type
+     InnerType = Char;
+     PInnerType = PChar;
    constructor Create; override;
    constructor CreateSize(SizeOfItem: Cardinal);
    function AddValue(Value: string): Cardinal;
@@ -678,19 +712,15 @@ function memfindint64(pi: Pointer; Value: int64; Count: Cardinal): Integer; stdc
 function memfindgeneral(pi, pValue: Pointer; ValueSize: Cardinal; Count: Cardinal): Integer; stdcall;
 
 function HGetToken(InputString: string; Delimiters: string; OnlyOneDelimiter: Boolean; Index: Integer): string;
-function HGetTokenCount(InputString:string; Delimiters:string; OnlyOneDelimiter:boolean):Integer;
+function HGetTokenCount(InputString: string; Delimiters: string; OnlyOneDelimiter:boolean): Integer;
 
 implementation
 
 uses Math, StrUtils;
 
-//const
-// BLOCK=1024;
-
 function HGetToken(InputString: string; Delimiters: string; OnlyOneDelimiter: Boolean; Index: Integer): string;
 var
-  i,p: Integer;
-  len: Integer;
+  i, p, len: Integer;
 begin
   Result := '';
   p := 1;
@@ -700,7 +730,7 @@ begin
     while (p <= len) and (Pos(InputString[p], Delimiters) = 0) do Inc(p); // iterating till next delimiter
       if OnlyOneDelimiter
         then Inc(p)
-        else while (p <= len) and (Pos(InputString[p],Delimiters) <> 0) do Inc(p);
+        else while (p <= len) and (Pos(InputString[p], Delimiters) <> 0) do Inc(p);
   end;
 
   while (p <= len) and (Pos(InputString[p], Delimiters) = 0) do begin
@@ -710,21 +740,22 @@ begin
 end;
 
 function HGetTokenCount(InputString: string; Delimiters: string; OnlyOneDelimiter: Boolean): Integer;
-var p: Integer;
+var
+  p, len: Integer;
 begin
   Result := 0;
   if InputString = '' then exit;
   p := 1;
-  while (p <= length(InputString)) and (Pos(InputString[p], Delimiters) <> 0) do Inc(p);
-  while (p <= length(InputString)) do begin
-    while (p <= length(InputString)) and (Pos(InputString[p], Delimiters) = 0) do Inc(p);
+  len := length(InputString);
+
+  while (p <= len) and (Pos(InputString[p], Delimiters) <> 0) do Inc(p);
+  while (p <= len) do begin
+    while (p <= len) and (Pos(InputString[p], Delimiters) = 0) do Inc(p);
     if OnlyOneDelimiter
       then Inc(p)
       else while (p <= length(InputString)) and (Pos(InputString[p], Delimiters) <> 0) do Inc(p);
    Result := Result + 1;
   end;
-
-  //Result := Result;
 end;
 
 
@@ -854,7 +885,7 @@ function memfindbyte(pi: Pointer; Value: Byte; Count: Cardinal): Integer;
  end;
 //end;
 
-function memfindint64(pi: Pointer; Value: int64; Count: Cardinal): Integer;
+function memfindint64(pi: Pointer; Value: Int64; Count: Cardinal): Integer;
 asm
   pushad
   pushfd
@@ -1051,7 +1082,7 @@ asm
   pop RAX
 end;
 
-function memfindword(pi: Pointer; Value: word; Count: Cardinal): Integer;
+function memfindword(pi: Pointer; Value: Word; Count: Cardinal): Integer;
 asm
   push RAX
   push RDI
@@ -1077,7 +1108,7 @@ asm
   pop RAX
  end;
 
-function memfindint64(pi: Pointer; Value: int64; Count: Cardinal): Integer;
+function memfindint64(pi: Pointer; Value: Int64; Count: Cardinal): Integer;
 asm
   push RAX
   push RBX
@@ -1232,7 +1263,7 @@ begin
   InsertMany(FCount, pValue, Cnt);
 end;
 
-procedure THarray.Hold;
+procedure THArray.Hold;
 // frees unused memory
 begin
   SetCapacity(FCount);
@@ -1326,7 +1357,7 @@ begin
   if Cnt = 0 then exit;  // nothing to update
   Assert(pValue <> nil);
 
-//TODO: shall we allow StartIndex to be >FCount? In this case we may have 'holes' with random data in THarray
+//TODO: shall we allow StartIndex to be >FCount? In this case we may have 'holes' with random data in THArray
   Last := StartIndex + Cnt;
   if Expand then begin
     if Last > FCount then begin
@@ -1374,13 +1405,15 @@ begin
 end;
 
 // intentionally done: SetItemSize does not generate an exception when Size=0.
-// need for Oracle components when they define ItemSize after creating THarray instance.
+// need for Oracle components when they define ItemSize after creating THArray instance.
 procedure THArray.SetItemSize(Size: Cardinal);
 begin
-  ClearMem;
-  FItemSize := Size;
-  ReallocMem(FHelperBuf, FItemSize);
-  FHelperBufSize := FItemSize;
+  if FItemSize <> Size then begin
+    ClearMem;
+    FItemSize := Size;
+    ReallocMem(FHelperBuf, FItemSize);
+    FHelperBufSize := FItemSize;
+  end;
 end;
 
 procedure THArray.MoveData(FromPos, Cnt: Cardinal; Offset: Integer);
@@ -1735,7 +1768,8 @@ end;
 procedure THArrayObjects.ClearMem;
 var i: Cardinal;
 begin
-  for i := 1 to FCount do GetValue(i - 1).Free;
+  if FOwnObjects then
+    for i := 1 to FCount do GetValue(i - 1).Free;
   inherited;
 end;
 
@@ -1744,18 +1778,23 @@ begin
   inherited ClearMem;
 end;
 
-constructor THArrayObjects.Create;
+constructor THArrayObjects.Create(Own: Boolean);
 begin
-  inherited;
+  inherited Create;
+  FOwnObjects := Own;
   FItemSize := sizeof(TObject);
 end;
 
 procedure THArrayObjects.Delete(Index: Cardinal);
 var o: TObject;
 begin
-  o := GetValue(Index);
-  inherited;
-  FreeAndNil(o);
+  if FOwnObjects then begin
+    o := GetValue(Index);
+    inherited;
+    FreeAndNil(o);
+  end else begin
+    inherited;
+  end;
 end;
 
 // SafeDelete does not free TObject only deletes its pointer from the array
@@ -1767,6 +1806,11 @@ end;
 function THArrayObjects.GetValue(Index: Cardinal): TObject;
 begin
   Result := TObject(GetAddr(Index)^);
+end;
+
+procedure THArrayObjects.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
 end;
 
 procedure THArrayObjects.SetValue(Index: Cardinal; const Value: TObject);
@@ -1869,6 +1913,11 @@ begin
   end;
 end;
 
+procedure THArrayByte.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
+end;
+
 procedure THArrayByte.SetValue(Index: Cardinal; Value: Byte);
 begin
   Update(Index, @Value);
@@ -1941,6 +1990,11 @@ begin
   Result := PWord(GetAddr(Index))^;
 end;
 
+procedure THArrayWord.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
+end;
+
 procedure THArrayWord.SetValue(Index:Cardinal; Value: Word);
 begin
   Update(Index,@Value);
@@ -1978,6 +2032,11 @@ end;
 function THArrayLongWord.GetValue(Index: Cardinal): LongWord;
 begin
   Result := PLongWord(GetAddr(Index))^;
+end;
+
+procedure THArrayLongWord.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
 end;
 
 procedure THArrayLongWord.SetValue(Index: Cardinal; Value: LongWord);
@@ -2020,6 +2079,11 @@ begin
   Result := PInt64(GetAddr(Index))^;
 end;
 
+procedure THArrayInt64.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
+end;
+
 procedure THArrayInt64.SetValue(Index: Cardinal; Value: Int64);
 begin
   Update(Index, @Value);
@@ -2057,6 +2121,11 @@ end;
 function THArrayUInt64.GetValue(Index: Cardinal): UInt64;
 begin
   Result := PUInt64(GetAddr(Index))^;
+end;
+
+procedure THArrayUInt64.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
 end;
 
 procedure THArrayUInt64.SetValue(Index: Cardinal; Value: UInt64);
@@ -2120,6 +2189,11 @@ end;
 function THArrayInteger.GetValue(Index: Cardinal): Integer;
 begin
   Result := PInteger(GetAddr(Index))^;
+end;
+
+procedure THArrayInteger.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
 end;
 
 procedure THArrayInteger.SetValue(Index: Cardinal; Value: Integer);
@@ -2220,6 +2294,11 @@ begin
   Result := PPointer(GetAddr(Index))^;
 end;
 
+procedure THArrayPointer.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
+end;
+
 procedure THArrayPointer.SetValue(Index: Cardinal; Value: Pointer);
 begin
   Update(Index, @Value);
@@ -2246,6 +2325,11 @@ end;
 function THArrayBoolean.GetValue(Index: Cardinal): Boolean;
 begin
   Result := PBoolean(GetAddr(Index))^;
+end;
+
+procedure THArrayBoolean.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
 end;
 
 procedure THArrayBoolean.SetValue(Index: Cardinal; Value: Boolean);
@@ -2286,6 +2370,11 @@ begin
   Result := PDouble(GetAddr(Index))^;
 end;
 
+procedure THArrayDouble.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
+end;
+
 procedure THArrayDouble.SetValue(Index: Cardinal; Value: Double);
 begin
   Update(Index, @Value);
@@ -2322,6 +2411,11 @@ end;
 function THArrayCurrency.GetValue(Index: Cardinal): Currency;
 begin
   Result := PCurrency(GetAddr(Index))^;
+end;
+
+procedure THArrayCurrency.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
 end;
 
 procedure THArrayCurrency.SetValue(Index: Cardinal; Value: Currency);
@@ -2362,6 +2456,11 @@ begin
   Result := inherited Add(@Value);
 end;
 
+procedure THArrayExtended.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
+end;
+
 procedure THArrayExtended.SetValue(Index: Cardinal; Value: Extended);
 begin
   Update(Index, @Value);
@@ -2400,6 +2499,11 @@ begin
   Result := inherited Add(@Value);
 end;
 
+procedure THArraySingle.SetItemSize(Size: Cardinal);
+begin
+  raise ENotSupportedException.Create(SWrongCallSetItemSize);
+end;
+
 procedure THArraySingle.SetValue(Index: Cardinal; Value: Single);
 begin
   Update(Index, @Value);
@@ -2430,9 +2534,31 @@ end;
 
 { THArrayWideStrings }
 
+function THArrayWideStrings.Add(pValue: Pointer): Cardinal;
+begin
+  if TObject(pValue) is TWideString
+    then Result := inherited Add(pValue)
+    else raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'Add']));
+end;
+
+procedure THArrayWideStrings.AddMany(pValue: Pointer; Cnt: Cardinal);
+begin
+  raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'AddMany']));
+end;
+
 function THArrayWideStrings.AddValue(Value: WideString): Cardinal;
 begin
   Result := inherited AddValue(TWideString.Create(Value));
+end;
+
+procedure THArrayWideStrings.Get(Index: Cardinal; pValue: Pointer);
+begin
+  raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'Get']));
+end;
+
+function THArrayWideStrings.GetMany(StartIndex: Cardinal; pValue: Pointer; Cnt: Cardinal): Cardinal;
+begin
+  raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'GetMany']));
 end;
 
 function THArrayWideStrings.GetValue(Index: Cardinal): WideString;
@@ -2455,12 +2581,40 @@ begin
   if Assigned(FValues) then
     for index := Start to FCount - 1 do
       if GetValue(index) = Value then begin Result := Integer(index); exit; end;
-  //Result := -1;
+end;
+
+function THArrayWideStrings.Insert(Index: Cardinal; pValue: Pointer): Cardinal;
+begin
+  if TObject(pValue) is TWideString
+    then Result := inherited Insert(Index, pValue)
+    else raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'Insert']));
+end;
+
+procedure THArrayWideStrings.InsertMany(StartIndex: Cardinal; pValue: Pointer; Cnt: Cardinal);
+begin
+  raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'InsertMany']));
 end;
 
 procedure THArrayWideStrings.SetValue(Index: Cardinal; Value: WideString);
 begin
   TWideString(inherited GetValue(Index)).FStr := Value;
+end;
+
+procedure THArrayWideStrings.Update(Index: Cardinal; pValue: Pointer);
+begin
+  if TObject(pValue) is TWideString
+    then inherited Update(Index, pValue)
+    else raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'Update']));
+end;
+
+procedure THArrayWideStrings.UpdateMany(StartIndex: Cardinal; pValue: Pointer; Cnt: Cardinal; Expand: Boolean);
+begin
+  raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'UpdateMany']));
+end;
+
+procedure THArrayWideStrings.Zero;
+begin
+  raise ENotSupportedException.Create(Format(SMethodNotSupported, ['THArrayWideStrings', 'Zero']));
 end;
 
 { THArrayString }  {
@@ -2625,7 +2779,7 @@ function THArrayAnsiStringFix.AddValue(Value: AnsiString): Cardinal;
 begin
   memclr(FHelperBuf, FHelperBufSize); //TODO: for performance reasons we may delete this memclr, leaving termination zero only, this will not take effect to functionality.
 //  SysUtils.StrPLCopy(FHelperBuf, Value, FItemSize div sizeof(AnsiChar));
-  memcpy(PAnsiChar(Value), FHelperBuf, min(FItemSize, Cardinal(Length(Value)*sizeof(AnsiChar))));
+  memcpy(PInnerType(Value), FHelperBuf, min(FItemSize, Cardinal(Length(Value)*sizeof(InnerType))));
 
   Result := inherited Add(FHelperBuf);  // copies FItemSize bytes from buf to its internal storage
 end;
@@ -2648,15 +2802,16 @@ end;
 constructor THArrayAnsiStringFix.CreateSize(SizeOfItem: Cardinal);
 begin
   inherited Create;
-  FItemSize := SizeOfItem * sizeof(AnsiChar);
-  FHelperBufSize := FItemSize + sizeof(AnsiChar);
+  FItemSize := SizeOfItem * sizeof(InnerType);
+  FHelperBufSize := FItemSize + sizeof(InnerType);
   FHelperBuf := AllocMem(FHelperBufSize);
 end;
 
 function THArrayAnsiStringFix.GetValue(Index: Cardinal): AnsiString;
 var
-  addr: Pointer;
-  ind: integer;
+  addr: PInnerType;
+  ind: Integer;
+  chars: Cardinal;
 begin
   // because we call memclr, byte with index FItemSize + 1 sets to zero. Further when we copied FItemSize bytes by memcpy then this zero byte terminates the string
   //memclr(FHelperBuf, FHelperBufSize);
@@ -2665,7 +2820,18 @@ begin
   //SetString(Result, buf, FItemSize);
   //SetLength(Result, FItemSize);
 
-  SetLength(Result, FItemSize div sizeof(AnsiChar));
+  chars := FItemSize div sizeof(AnsiChar);
+  SetLength(Result, chars);
+  addr := GetAddr(Index);
+  ind := 0;
+  while ind < chars do begin
+    if addr[ind] = #0 then break;
+    Result[ind + 1] := addr[ind];
+    Inc(ind);
+  end;
+  SetLength(Result, ind);
+
+ { SetLength(Result, FItemSize div sizeof(AnsiChar));
   addr := GetAddr(Index);
   ind := memfindbyte(addr, $00, FItemSize);
     if ind = -1 then begin
@@ -2675,13 +2841,13 @@ begin
       Assert(ind < FItemSize);
       memcpy(addr, @Result[1], ind*sizeof(AnsiChar));
       SetLength(Result, ind);
-    end;
+    end; }
 end;
 
 procedure THArrayAnsiStringFix.SetValue(Index: Cardinal; Value: AnsiString);
 begin
   memclr(FHelperBuf, FHelperBufSize); //TODO: for performance reasons we may delete this memclr, this will not take effect to functionality.
-  memcpy(PAnsiChar(Value), FHelperBuf, Min(FItemSize, Cardinal(Length(Value)*sizeof(AnsiChar))));
+  memcpy(PInnerType(Value), FHelperBuf, Min(FItemSize, Cardinal(Length(Value)*sizeof(InnerType))));
   //SysUtils.StrPLCopy(FHelperBuf, Value, FItemSize div sizeof(AnsiChar));
   inherited Update(Index, FHelperBuf);
 end;
@@ -2713,13 +2879,13 @@ var
   buf: Pointer;
   len: Cardinal;
 begin
-  buf := AllocMem(FItemSize {+ sizeof(Char)});
-  memclr(buf, FItemSize {+ sizeof(Char)});
+  buf := AllocMem(FItemSize {+ sizeof(InnerType)});
+  memclr(buf, FItemSize {+ sizeof(InnerType)});
   try
-    len := Min(FItemSize, Cardinal(Length(Value)*sizeof(Char)));
+    len := Min(FItemSize, Cardinal(Length(Value)*sizeof(InnerType)));
     //if len > 0 then
-    memcpy(PChar(Value), buf, len);
-    //StrPLCopy(buf, Value, FItemSize div sizeof(Char));
+    memcpy(PInnerType(Value), buf, len);
+    //StrPLCopy(buf, Value, FItemSize div sizeof(InnerType));
     Result := inherited Add(buf);
   finally
     FreeMem(buf);
@@ -2736,20 +2902,30 @@ end;
 constructor THArrayStringFix.CreateSize(SizeOfItem: Cardinal);
 begin
   inherited Create;
-  FItemSize := SizeOfItem * sizeof(Char);  // remember string is UNICODE and sizeof(Char) may be equal 2
+  FItemSize := SizeOfItem * sizeof(InnerType);  // remember string is UNICODE and sizeof(Char) may be equal 2
 end;
 
 function THArrayStringFix.GetValue(Index: Cardinal): string;
 var
-  addr: Pointer;
-  ind: integer;
+  addr: PInnerType;
+  ind: Integer;
+  chars: Cardinal;
 begin
   //buf := AllocMem(FItemSize + sizeof(Char));
   //memclr(buf, FItemSize + sizeof(Char)); //TODO: we can avoid memclr, just set to zero two last bytes of buf
-  try
-    SetLength(Result, FItemSize div sizeof(Char));
+  //try
+    chars := FItemSize div sizeof(InnerType);
+    SetLength(Result, chars);
     addr := GetAddr(Index);
-    ind := memfindword(addr, $00, FItemSize div 2);
+    ind := 0;
+    while ind < chars do begin
+      if addr[ind] = #0 then break;
+      Result[ind + 1] := addr[ind];
+      Inc(ind);
+    end;
+    SetLength(Result, ind);
+
+{    ind := memfindword(addr, $0000, FItemSize div 2);
     if ind = -1 then begin
       memcpy(addr, PChar(Result), FItemSize) //FItemSize is in BYTES!
     end else begin
@@ -2761,7 +2937,7 @@ begin
     //Result := PChar(buf);
   finally
     //FreeMem(buf);
-  end;
+  end; }
 end;
 
 procedure THArrayStringFix.SetValue(Index: Cardinal; Value: string);
@@ -2769,13 +2945,13 @@ var
   buf: Pointer;
   len: Cardinal;
 begin
-  buf := AllocMem(FItemSize {+ sizeof(Char)});  // extra char is needed for StrPLCopy (for zero terminator)
-  memclr(buf, FItemSize {+ sizeof(Char)}); // alt: memclr(buf + len, FItemSize - len);
+  buf := AllocMem(FItemSize {+ sizeof(InnerType)});  // extra char is needed for StrPLCopy (for zero terminator)
+  memclr(buf, FItemSize {+ sizeof(InnerType)}); // alt: memclr(buf + len, FItemSize - len);
   try
-    len := Min(FItemSize, Length(Value)*sizeof(Char));
+    len := Min(FItemSize, Length(Value)*sizeof(InnerType));
     //if len > 0 then
     memcpy(PChar(Value), buf, len);
-    //StrPLCopy(buf, Value, FItemSize div sizeof(Char));
+    //StrPLCopy(buf, Value, FItemSize div sizeof(InnerType));
     inherited Update(Index, buf);
   finally
     FreeMem(buf);
