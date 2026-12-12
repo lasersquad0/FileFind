@@ -82,7 +82,7 @@ type
   end;
 
 
-  // We need THarray here because we store TCacheItems as sequential pieces of memory
+  // We need THArray here because we store TCacheItems as sequential pieces of memory
   // TCacheItem objects are created on these pieces of memory using InitInstance(pointer) calls
   // This is done to reduce memory fragmentation because we need to store many small TCacheItems
  TLevelType = THArray;
@@ -114,7 +114,7 @@ type
    procedure SaveTo(const fileName: string);
    function  CompareProcString(item1, item2: string): Integer;
    function  AddLevel(level: Cardinal): TLevelType;
-   function  AddRootItem(var fileData: TWin32FindData):TCacheItemRef;
+   function  AddRootItem(var fileData: TWin32FindData): TCacheItemRef;
    function  AddItem(parent: Cardinal; var fileData:TWin32FindData; itemLevel: Cardinal; doSearch: Boolean = False): TCacheItemRef;
    function  AddFullPath(const Path: string): TCacheItemRef;
    function  GetItem(itemRef: TCacheItemRef): TCacheItem; overload;
@@ -231,9 +231,9 @@ type
  end;
 
 MFT_INDEX = packed record
-    low:  UInt32; // The low part of the file number.
-    high: UInt16; // The high part of the file number.
-    seq:  UInt16; // The sequence number of MFT record.
+    low:  UInt32; // The low part of the file index.
+    high: UInt16; // The high part of the file index.
+    seq:  UInt16; // The sequence number of MFT record (file index).
 end; // 8 bytes
 
 // MFT record number structure.
@@ -241,7 +241,7 @@ MFT_REF = packed record
     case Byte of
       0: (sId: MFT_INDEX);
       1: (Id: UInt64);
-end; // 8 bytes
+end; // 0x08 = 8 bytes
 
 NTFS_DUP_INFO = packed record
     CreateTime:     TFileTime; //UInt64; // 0x00 File creation file.
@@ -257,10 +257,10 @@ end; // 0x38= 56 bytes
 
 // Filename attribute structure (0x30). Resident only
 ATTR_FILE_NAME = packed record
-    ParentDir: MFT_REF;   // 0x00 reference to MFT record for parent directory.
-    dup: NTFS_DUP_INFO;   // 0x08
-    FileNameLen: UInt8; // 0x40 File name length in words for unicode.
-    NameType:    UInt8; // 0x41 File name type: POSIX=0, UNICODE=1, DOS=2, BOTH=3
+    ParentDir: MFT_REF;  // 0x00 reference to MFT record for parent directory.
+    dup: NTFS_DUP_INFO;  // 0x08
+    FileNameLen: UInt8;  // 0x40 File name length in words for unicode.
+    NameType:    UInt8;  // 0x41 File name type: POSIX=0, UNICODE=1, DOS=2, BOTH=3
 end; // 0x42=66 bytes
 
 CACHE_ITEM = packed record
@@ -268,7 +268,7 @@ CACHE_ITEM = packed record
     FLevel:  UInt32;
     FFilesCount: Int32;
     FMFTRecID: MFT_REF; // MFT Id of this file
-    FileAttr:ATTR_FILE_NAME; // 66 bytes. must be last field in FILELIST_ITEM because it has variable size
+    FileAttr: ATTR_FILE_NAME; // 66 bytes. must be last field in FILELIST_ITEM because it has variable size
 
     function Size: UInt32;
     function Name: string;
@@ -1299,12 +1299,12 @@ end;
 type
   TCallback = function(progress: Integer): Integer;
 
-// function from MFT DLL
+// function from MFT Reader DLL
 {$IFDEF CPUX64}
-function ReadVolumeDirect(Volume: PChar; ExclFolders: PChar; var Cnt: Cardinal; var Data: Pointer; Callback: TCallback): TError; stdcall; external 'MFTReaderDLL_64.dll' name 'ReadVolume';
+function ReadVolumeDirect(Volume: PChar; ExclFolders: PChar; var Cnt: Cardinal; var Data: Pointer; Callback: TCallback): TError; stdcall; external 'MFTReaderDLL64.dll' name 'ReadVolume';
 {$ELSE}
 {$IFDEF CPUX86}
-function ReadVolumeDirect(Volume: PChar; ExclFolders: PChar; var Cnt: Cardinal; var Data: Pointer; Callback: TCallback): TError; stdcall; external 'MFTReaderDLL.dll' name 'ReadVolume';
+function ReadVolumeDirect(Volume: PChar; ExclFolders: PChar; var Cnt: Cardinal; var Data: Pointer; Callback: TCallback): TError; stdcall; external 'MFTReaderDLL32.dll' name 'ReadVolume';
 {$ELSE}
 {$MESSAGE ERROR 'Neither CPUX64 nor CPUX86 is defined.'}
 {$ENDIF}
@@ -1900,8 +1900,10 @@ begin
   try
     vol.ReadVolumeFast(Volume, ExclusionsList);
   except
-    on E:Exception do
+    on E:Exception do begin
+      TLogger.Warn('ReadVolumeFast failed, trying ReadVolumeFindFirst.');
       vol.ReadVolume(Volume, ExclusionsList);
+    end;
   end;
 
   vol.FProgressListeners := nil;
