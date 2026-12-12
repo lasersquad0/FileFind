@@ -13,6 +13,10 @@ Any questions or suggestions are welcome to this email:
 TO DO
 --------
 
+- add function to find file duplicates
+- add ability to find files in categories e.g. Media files, documents, video, etc. see Everything.
+- ability to run several FinderX apps to run several searches simultaneously??? create new instance from first FinderX instance?
+
 - how can I perform extended search in specified folder and its subfolders. Use-case - I need to find what large files my folder '3D' has.
 
 - calculate number of files with each extension and total size for each extension.
@@ -20,7 +24,7 @@ TO DO
 - add button Clear or Reset to extended search parameters to reset filter values 
 - add Quick search options containing most common search scenarios/parameters
 - build two versions of FinderX 32bit and 64bit?
-- how to look for files which DO NOT have attribute 'Archived'.
+- how to look for files which DO NOT have attribute 'Archived' - add combo box with 3 values for each attribute: '--', 'on', 'off'
 - make list of exclusion work with Fast Reading NTFS
 
 - [DONE] during first run on clean laptop it tells error that access is denied and yellow message about need to index disappeared.
