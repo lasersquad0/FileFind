@@ -67,7 +67,28 @@ You don't need to re-build filesystem index every search, do it once a week or s
 - **Status bar**. Shows important information such as: number of found items, time spent on last search, total number of items in index, data load time, top level indexed folder size.
 - **Open folder in Windows Explorer**. Double click on item in search results will open item's folder in Windows File Explorer.
 
+## Localization
 
+### Resource files
+
+The **FinderX** interface can be presented in your language.
+
+In order for **FinderX** to be displayed in your language, a DLL file with resources (strings, forms, etc.) translated into your language must be located next to **FinderX.exe**.
+Such a file has the form **FinderX.lang_code**. That is, the file has the same name as the executable file, and a standard language code is used as the file extension.
+The language code can have a long form, for example **FinderX.de-DE**, where the first **de** is the language code and the second **DE** is the country/region code. Alternatively, the file extension can have a short form **FinderX.ru**, which means that the file contains resources in Russian.
+
+**FinderX** currently supports two languages: English and Russian. English is used by default and does not require any resource DLLs.
+For Russian, the file **FinderX.ru** is supplied.
+
+### How to enable localization.
+It is not enough to place the resource file next to **FinderX.exe**.
+There may be many files with resources in various languages located next to **FinderX.exe**.
+
+At startup, the application takes the interface language of your Windows and searches next to **FinderX.exe** for a resource file corresponding to that language. If found, it is loaded.
+
+If you need to explicitly specify which language to load regardless of the Windows interface language, this can be done in the registry.
+At this path `HKEY_CURRENT_USER\Software\Embarcadero\Locales` you need to add a parameter. The parameter name is the full path to the **FinderX.exe** file. The parameter value is the language code, for example **RU** or **DE**, or the code of any language you need.
+The registry key takes precedence over the Windows interface language check.
 
 
 
