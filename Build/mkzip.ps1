@@ -1,1 +1,0 @@
-Compress-Archive -path ..\bin\Win64\Release\FinderX.exe,MFTReaderDLL.dll,..\TODO.txt,..\README.md,..\changelog.txt -Force -DestinationPath FinderX.1.2.0.zip
