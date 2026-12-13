@@ -15,7 +15,7 @@ FinderX version 1.3.1
 * Proper resizing of progress controls when main form resizes during refreshing file index
 * Use of recent version of DynamicArrays.pas component
 * Logger opens log file with FILE_APPEND_DATA flag now. No need in SetFilePointer call any more.
-
+* Improved function "bring to front" for existing copy of app when new copy launched to bypass Windows 10/11 limitation.
 
 
 FinderX version 1.3.0
