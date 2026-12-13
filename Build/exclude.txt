@@ -9,4 +9,5 @@
 *.dsv
 *.identcache
 *.tvsconfig
+*.$*
 
