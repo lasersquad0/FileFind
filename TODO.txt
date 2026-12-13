@@ -12,6 +12,7 @@ Any questions or suggestions are welcome to this email:
 
 TO DO
 --------
+- add into readme.md instruction how to use FinderX.ru to translate interface to another language. 
 
 - add function to find file duplicates
 - add ability to find files in categories e.g. Media files, documents, video, etc. see Everything.
