@@ -14,8 +14,8 @@
   </options>
   <project sourcefile=".\Win64\Release\FinderX.exe" stringsymbolfile=".\FinderX.drc" language="en-US">
     <targetlanguages>
-      <language language="en-US"/>
       <language language="ru"/>
+      <language language="en-US"/>
     </targetlanguages>
     <modules>
       <module name="resourcestrings" type="strings">
@@ -45,7 +45,7 @@
               <property>
                 <value>Cannot sort without CompareProc!</value>
                 <translations>
-                  <translation language="ru" status="proposed">Невозможно сортировать без CompareProc!</translation>
+                  <translation language="ru" status="proposed">CompareProc неопределена. Невозможно сортировать!</translation>
                 </translations>
               </property>
             </properties>
@@ -54,6 +54,9 @@
             <properties>
               <property>
                 <value>Cannot do QuickFind without FindProc!</value>
+                <translations>
+                  <translation language="ru" status="proposed">FindProc неопределена. Невозможно выполнить быстрый поиск!</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -117,7 +120,7 @@
               </property>
             </properties>
           </item>
-          <item name="FinderXMain_sProgressLabelCaption">
+          <item name="FinderXMain_sProgressLabelCaption" state="unused">
             <properties>
               <property>
                 <value>Indexing progress...</value>
@@ -130,14 +133,14 @@
           <item name="FinderXMain_sProgressLabelCaption2">
             <properties>
               <property>
-                <value>Indexing %s...</value>
+                <value>Indexing %s</value>
                 <translations>
-                  <translation language="ru" status="proposed">Индексация %s...</translation>
+                  <translation language="ru" status="obsolete">Индексация %s...</translation>
                 </translations>
               </property>
             </properties>
           </item>
-          <item name="FinderXMain_sSearchEditboxHint">
+          <item name="FinderXMain_sSearchEditboxHint" state="unused">
             <properties>
               <property>
                 <value>Type your search here</value>
@@ -150,9 +153,19 @@
           <item name="FinderXMain_sSearchEditboxLabelCaption">
             <properties>
               <property>
-                <value>Search here</value>
+                <value>Search</value>
                 <translations>
-                  <translation language="ru" status="proposed">Что ищем</translation>
+                  <translation language="ru" status="obsolete">Что ищем</translation>
+                </translations>
+              </property>
+            </properties>
+          </item>
+          <item name="FinderXMain_sSearchEditboxTextHint">
+            <properties>
+              <property>
+                <value>&lt;type your search here&gt;</value>
+                <translations>
+                  <translation language="ru" status="proposed">&lt;вводите здесь что надо найти&gt;</translation>
                 </translations>
               </property>
             </properties>
@@ -278,6 +291,9 @@
             <properties>
               <property>
                 <value>Cannot modify Read-only hash!</value>
+                <translations>
+                  <translation language="ru" status="proposed">Невозможно изменять Read-only hash!</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -285,6 +301,9 @@
             <properties>
               <property>
                 <value>Element is not found in Hash!</value>
+                <translations>
+                  <translation language="ru" status="proposed">Элемент не найден в Hash!</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -412,6 +431,9 @@
             <properties>
               <property>
                 <value>It is impossible to insert value into sorted array. Use AddValue() instead.</value>
+                <translations>
+                  <translation language="ru" status="proposed">Невозможно вставить элемент в конкретную позицию в отсортированом массиве. Используйте AddValue().</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -4256,6 +4278,89 @@
           </item>
         </items>
       </module>
+      <module name="TFRMABOUT" type="form">
+        <items>
+          <item name="FrmAbout" type="TFrmAbout">
+            <properties>
+              <property name="Font.Name" status="skip">
+                <value>Segoe UI</value>
+              </property>
+            </properties>
+          </item>
+          <item name="FrmAbout.BtnOk" type="TButton">
+            <properties>
+              <property name="Caption">
+                <value>OK</value>
+              </property>
+              <property name="Font.Name" status="skip">
+                <value>Segoe UI</value>
+              </property>
+            </properties>
+          </item>
+          <item name="FrmAbout.Label1" type="TLabel">
+            <properties>
+              <property name="Caption">
+                <value>Possibly the best file search application</value>
+              </property>
+              <property name="Font.Name" status="skip">
+                <value>Segoe UI</value>
+              </property>
+            </properties>
+          </item>
+          <item name="FrmAbout.LblAppName" type="TLabel">
+            <properties>
+              <property name="Caption">
+                <value>FinderX</value>
+              </property>
+              <property name="Font.Name" status="skip">
+                <value>Segoe UI</value>
+              </property>
+            </properties>
+          </item>
+          <item name="FrmAbout.LblCopyright" type="TLabel">
+            <properties>
+              <property name="Caption">
+                <value>Copyright (C) 2026. All rights reserved.</value>
+              </property>
+              <property name="Font.Name" status="skip">
+                <value>Segoe UI</value>
+              </property>
+            </properties>
+          </item>
+          <item name="FrmAbout.LblVersion" type="TLabel">
+            <properties>
+              <property name="Caption">
+                <value>Version 1.0.0</value>
+              </property>
+              <property name="Font.Name" status="skip">
+                <value>Segoe UI</value>
+              </property>
+            </properties>
+          </item>
+          <item name="FrmAbout.MemoCredits" type="TMemo">
+            <properties>
+              <property name="Font.Name" status="skip">
+                <value>Segoe UI</value>
+              </property>
+              <property name="Lines.Strings[0]">
+                <value>Developer: </value>
+              </property>
+              <property name="Lines.Strings[1]">
+                <value>Andrey Romanchenko</value>
+              </property>
+              <property name="Lines.Strings[2]">
+                <value></value>
+              </property>
+              <property name="Lines.Strings[3]">
+                <value>lasersquad@gmail.com</value>
+              </property>
+              <property name="Lines.Strings[4]">
+                <value>https://github.com/laserquad0/FileFind</value>
+              </property>
+            </properties>
+          </item>
+        </items>
+      </module>
       <module name="TINDEXINGLOGFORM" type="form">
         <items>
           <item name="IndexingLogForm" type="TIndexingLogForm">
@@ -4621,9 +4726,9 @@
           <item name="MainForm.ProgressLabel" type="TLabel">
             <properties>
               <property name="Caption">
-                <value>ProgressLabel</value>
+                <value>Indexing Z:\...</value>
                 <translations>
-                  <translation language="ru" status="proposed">ПрогрессLabel</translation>
+                  <translation language="ru" status="proposed">Индексируем Z:\</translation>
                 </translations>
               </property>
             </properties>
@@ -4790,15 +4895,27 @@
             <properties>
               <property name="Items.Strings[0]">
                 <value>=</value>
+                <translations>
+                  <translation language="ru" status="proposed">=</translation>
+                </translations>
               </property>
               <property name="Items.Strings[1]">
                 <value>&gt;</value>
+                <translations>
+                  <translation language="ru" status="proposed">&gt;</translation>
+                </translations>
               </property>
               <property name="Items.Strings[2]">
                 <value>&lt;</value>
+                <translations>
+                  <translation language="ru" status="proposed">&lt;</translation>
+                </translations>
               </property>
               <property name="Text">
                 <value>=</value>
+                <translations>
+                  <translation language="ru" status="proposed">=</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -4856,6 +4973,9 @@
             <properties>
               <property name="Text">
                 <value>Found : 0</value>
+                <translations>
+                  <translation language="ru" status="proposed">Найдено : 0</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -4863,6 +4983,9 @@
             <properties>
               <property name="Text">
                 <value>Search time: 0</value>
+                <translations>
+                  <translation language="ru" status="proposed">Поиск: 0</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -4870,6 +4993,9 @@
             <properties>
               <property name="Text">
                 <value>Load time: 0</value>
+                <translations>
+                  <translation language="ru" status="proposed">Загрузка: 0</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -4877,6 +5003,9 @@
             <properties>
               <property name="Text">
                 <value>Items: 0</value>
+                <translations>
+                  <translation language="ru" status="proposed">Элементов: 0</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -4884,6 +5013,9 @@
             <properties>
               <property name="Text">
                 <value>Size: 0</value>
+                <translations>
+                  <translation language="ru" status="proposed">Размер: 0</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -5027,6 +5159,15 @@
             <properties>
               <property name="Text">
                 <value>FinderX_debug.log</value>
+                <translations>
+                  <translation language="ru" status="proposed">FinderX_debug.log</translation>
+                </translations>
+              </property>
+              <property name="TextHint">
+                <value>&lt;enter log file name here&gt;</value>
+                <translations>
+                  <translation language="ru" status="proposed">&lt;имя log файла&gt;</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -5063,6 +5204,9 @@
               </property>
               <property name="Hint">
                 <value>If checked FinderX will Run with administrative rights next time you launch FinderX again.</value>
+                <translations>
+                  <translation language="ru" status="proposed">Когда включено то FinderX следующий раз запустится с правами Администратора.</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -5164,6 +5308,9 @@
             <properties>
               <property name="Hint">
                 <value>Search will not start automatically until you enter this number of symbols.</value>
+                <translations>
+                  <translation language="ru" status="proposed">Поиск автоматически начнется только после ввода этого количества символов.</translation>
+                </translations>
               </property>
             </properties>
           </item>
@@ -5259,6 +5406,9 @@
               </property>
               <property name="Hint">
                 <value>Turn on or off highlighting of searched symbols in search results.</value>
+                <translations>
+                  <translation language="ru" status="proposed">Включает подсветку искомых символов в результата поиска.</translation>
+                </translations>
               </property>
             </properties>
           </item>
