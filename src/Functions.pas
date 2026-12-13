@@ -470,6 +470,7 @@ begin
   if (Attr AND FILE_ATTRIBUTE_ENCRYPTED)  > 0 then Result[8] := 'E';
 end;
 
+{
 function ZStrArrayToDelphiArray(ZStrings: PChar): TArray<string>;
 begin
   SetLength(Result, 0);
@@ -480,7 +481,7 @@ begin
   end;
 end;
 
-{
+
 function DelphiArrayToZStrArray(arr: TArray<string>): PChar;
 var
   total: Cardinal;
