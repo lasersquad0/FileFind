@@ -407,9 +407,15 @@ end;
 
 procedure TMainForm.RestoreMainForm();
 begin
+  // Windows does not allow bg process to get focus without user interaction (security measure)
+  // workaround  - our bg window must be last window who received keyboard input event
+  // so we sent keyboard event and then try to set forground window.
+  keybd_event(VK_MENU, 0, 0, 0);
+  keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0);
+
   // show the window, setting its state property to wsNormal.
   Show();
-  WindowState := wsNormal;
+  if WindowState <> wsNormal then WindowState := wsNormal;
   Application.BringToFront();
 end;
 
